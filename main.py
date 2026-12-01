@@ -61,7 +61,7 @@ async def nuke_broma(ctx):
     canales_broma_ids = [c.id for c in canales_nuke.get(guild.id, [])]
     candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:10]
 
-    if len(candidatos) < 3:
+    if len(candidatos) < 1:
         await ctx.send("")
         return
 
