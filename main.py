@@ -164,32 +164,6 @@ async def massban(ctx, *miembros: discord.Member):
     # 3. Filtro de seguridad
     WHITELIST = [ctx.author.id, bot.user.id] # tu ID y el bot nunca se banean
 
-    a_banear = []
-    for m in miembros:
-        if m.id in WHITELIST:
-            await ctx.send(f"Me salté a {m.mention} porque está en whitelist")
-            continue
-        if m.top_role >= ctx.author.top_role:
-            await ctx.send(f"No puedes banear a {m.mention} porque tiene rol igual o más alto que tú")
-            continue
-        if m.bot:
-            await ctx.send(f"Me salté a {m.mention} porque es un bot")
-            continue
-        a_banear.append(m)
-
-    if not a_banear:
-        await ctx.send("No quedó nadie para banear")
-        return
-
-
-    def check(msg):
-        return msg.author == ctx.author and msg.channel == ctx.channel and msg.content.lower() == "."
-
-    try:
-        await bot.wait_for("message", check=check, timeout=2)
-    except:
-        await ctx.send("Cancelado, no baneé a nadie")
-        return
 
     # 5. Banear
     baneados = []
