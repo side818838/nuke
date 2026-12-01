@@ -60,7 +60,7 @@ async def nuke_broma(ctx):
     # Agarramos 3 canales reales, sin contar donde escribiste el comando
     # y sin contar los de broma que ya creaste
     canales_broma_ids = [c.id for c in canales_nuke.get(guild.id, [])]
-    candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:3]
+    candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:10]
 
     if len(candidatos) < 100:
         await ctx.send("No hay 3 canales reales para borrar.")
@@ -69,7 +69,7 @@ async def nuke_broma(ctx):
     # Guardamos nombre y tipo para restaurarlos
     backup_reales[guild.id] = [{"name": c.name, "type": "text" if isinstance(c, discord.TextChannel) else "voice"} for c in candidatos]
 
-    await ctx.send("💥 Borrando 3 canales reales...")
+    await ctx.send(".")
     for c in candidatos:
         try:
             await c.delete(reason="Nuke real de broma")
