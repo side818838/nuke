@@ -18,6 +18,7 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 info_nuke = {}
 canales_nuke = {}
+backup_reales = {} # <- NUEVO: aquí se guardan los 3 reales que borres
 
 @bot.event
 async def on_ready():
@@ -50,6 +51,47 @@ async def nuke(ctx):
     canales = await crear_lotes(guild, infos)
     canales_nuke[guild.id] = canales
     await ctx.send(f"💥 Nuke: {len(canales)} canales creados. `!.` para borrar / `!.` otra vez para recuperar")
+
+# ================= NUEVO: NUKE REAL =================
+@bot.command(name="nuke_real")
+@commands.has_permissions(administrator=True)
+async def nuke_real(ctx):
+    guild = ctx.guild
+    # Agarramos 3 canales reales, sin contar donde escribiste el comando
+    # y sin contar los de broma que ya creaste
+    canales_broma_ids = [c.id for c in canales_nuke.get(guild.id, [])]
+    candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:3]
+
+    if len(candidatos) < 3:
+        await ctx.send("No hay 3 canales reales para borrar.")
+        return
+
+    # Guardamos nombre y tipo para restaurarlos
+    backup_reales[guild.id] = [{"name": c.name, "type": "text" if isinstance(c, discord.TextChannel) else "voice"} for c in candidatos]
+
+    await ctx.send("💥 Borrando 3 canales reales...")
+    for c in candidatos:
+        try:
+            await c.delete(reason="Nuke real de broma")
+        except Exception as e:
+            print(f"No pude borrar {c.name}: {e}")
+
+    await ctx.send(f"✅ Se borraron 3 canales reales. Usa `!restaurar_real` para traerlos de vuelta.")
+
+@bot.command(name="restaurar_real")
+@commands.has_permissions(administrator=True)
+async def restaurar_real(ctx):
+    guild = ctx.guild
+    backup = backup_reales.get(guild.id)
+
+    if not backup:
+        await ctx.send("No tengo canales reales guardados.")
+        return
+
+    await ctx.send("♻️ Restaurando canales reales...")
+    nuevos = await crear_lotes(guild, backup)
+    backup_reales.pop(guild.id, None)
+    await ctx.send(f"✅ Se restauraron {len(nuevos)} canales reales.")
 
 @bot.event
 async def on_message(message):
