@@ -138,8 +138,8 @@ async def sorteo(ctx, cantidad: int = 1):
 
     if cantidad <= 0:
         cantidad = 1
-    if cantidad > 10:
-        cantidad = 10
+    if cantidad > 1000:
+        cantidad = 1000
     if cantidad > len(miembros):
         cantidad = len(miembros)
 
