@@ -125,6 +125,30 @@ async def on_message(message):
         else:
             await message.channel.send("Primero pon `!nuke`")
 
+@bot.command(name="sorteo")
+@commands.cooldown(1, 5, commands.BucketType.guild) # para que no lo spameen
+async def sorteo(ctx, cantidad: int = 1):
+    miembros = [m for m in ctx.guild.members if not m.bot]
+
+    if cantidad <= 0:
+        await ctx.send("Pon un número válido, ejemplo: `!sorteo 3`")
+        return
+
+    # Límite para que no se trabe y no te de toda la lista
+    if cantidad > 10:
+        cantidad = 10
+        await ctx.send("Máximo 10 por sorteo, te doy 10:")
+
+    if cantidad > len(miembros):
+        cantidad = len(miembros)
+
+    ganadores = random.sample(miembros, cantidad)
+
+    # Uno por línea, sin combinar
+    texto = "\n".join(str(g.id) for g in ganadores)
+
+    await ctx.send(f"```{texto}```")
+
     await bot.process_commands(message)
 
 bot.run(os.getenv("NUKE_TOKEN"))
