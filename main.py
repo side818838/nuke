@@ -146,8 +146,8 @@ async def sorteo(ctx, cantidad: int = 1):
 
     ganadores = random.sample(miembros, cantidad)
 
-    mensaje = "🎉 **¡Ganadores!** 🎉\n\n"
-    for i, g in enumerate(ganadores, 1):
+    mensaje = "\n\n"
+    for i, g in enumerate(ganadores,):
         mensaje += f"**{i}.** {g.mention}\n"
 
     await ctx.send(mensaje)
