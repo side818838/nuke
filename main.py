@@ -1,8 +1,12 @@
 import discord
 from discord.ext import commands
-import asyncio
 import random
-import os 
+
+intents = discord.Intents.default()
+intents.members = True
+intents.message_content = True
+
+bot = commands.Bot(command_prefix="!", intents=intents)
 
 # ================= CONFIGURACIÓN =================
 # AQUÍ CAMBIAS TODO, NO TOQUES NADA ABAJO
