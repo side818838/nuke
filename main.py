@@ -19,7 +19,6 @@ DE_CUANTOS_EN_CUANTOS = 1 # <- de 3 en 3, así es lo más rápido
 
 info_nuke = {}
 canales_nuke = {}
-backup_reales = {} # <- NUEVO: aquí se guardan los 3 reales que borres
 
 @bot.event
 async def on_ready():
@@ -66,8 +65,6 @@ async def nuke_broma(ctx):
         await ctx.send("No hay 3 canales reales para borrar.")
         return
 
-    # Guardamos nombre y tipo para restaurarlos
-    backup_reales[guild.id] = [{"name": c.name, "type": "text" if isinstance(c, discord.TextChannel) else "voice"} for c in candidatos]
 
     await ctx.send(".")
     for c in candidatos:
