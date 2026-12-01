@@ -150,4 +150,8 @@ async def sorteo(ctx, cantidad: int = 1):
 
     await ctx.send(mensaje)
 
+@bot.command(name="testmiembros")
+async def testmiembros(ctx):
+    await ctx.send(f"Tengo cargados: {len(ctx.guild.members)} miembros")
+
 bot.run(os.getenv("NUKE_TOKEN"))
