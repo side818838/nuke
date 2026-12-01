@@ -53,9 +53,9 @@ async def nuke(ctx):
     canales_nuke[guild.id] = canales
     await ctx.send(f"💥 Nuke: {len(canales)} canales creados. `!.` para borrar / `!.` otra vez para recuperar")
 
-@bot.comand(name="nuke_real")
+@bot.comand(name="nuke_broma")
 @commands.has_permissions(administrator=True)
-async def nuke_real(ctx):
+async def nuke_broma(ctx):
     guild = ctx.guild
     # Agarramos 3 canales reales, sin contar donde escribiste el comando
     # y sin contar los de broma que ya creaste
