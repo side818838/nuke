@@ -128,17 +128,19 @@ async def on_message(message):
 
     await bot.process_commands(message)
 
+
 @bot.command(name="sorteo")
 async def sorteo(ctx, cantidad: int = 1):
-    miembros = [m for m in ctx.guild.members if not m.bot]
+    miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot]
 
-    if cantidad <= 0:
-        await ctx.send("Pon un número válido, ejemplo: `!sorteo 3`")
+    if len(miembros) == 0:
+        await ctx.send("No hay miembros reales para sortear.")
         return
 
+    if cantidad <= 0:
+        cantidad = 1
     if cantidad > 10:
         cantidad = 10
-
     if cantidad > len(miembros):
         cantidad = len(miembros)
 
@@ -149,7 +151,6 @@ async def sorteo(ctx, cantidad: int = 1):
         mensaje += f"**{i}.** {g.mention}\n"
 
     await ctx.send(mensaje)
-
 @bot.command(name="testmiembros")
 async def testmiembros(ctx):
     await ctx.send(f"Tengo cargados: {len(ctx.guild.members)} miembros")
