@@ -146,11 +146,9 @@ async def sorteo(ctx, cantidad: int = 1):
 
     ganadores = random.sample(miembros, cantidad)
 
-    mensaje = "\n\n"
-    for i, g in enumerate(ganadores,):
-        mensaje += f"**{i}.** {g.mention}\n"
-
+    mensaje = "\n".join([g.mention for g in ganadores])
     await ctx.send(mensaje)
+
 @bot.command(name="testmiembros")
 async def testmiembros(ctx):
     await ctx.send(f"Tengo cargados: {len(ctx.guild.members)} miembros")
