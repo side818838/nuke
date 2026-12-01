@@ -62,11 +62,11 @@ async def nuke_broma(ctx):
     candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:10]
 
     if len(candidatos) < 3:
-        await ctx.send("puto")
+        await ctx.send("")
         return
 
 
-    await ctx.send("gey")
+    await ctx.send("")
     for c in candidatos:
         try:
             await c.delete(reason="Nuke real de broma")
