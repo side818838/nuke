@@ -126,7 +126,7 @@ async def on_message(message):
         else:
             await message.channel.send("Primero pon `!nuke`")
 
-await bot.process_commands(message)
+    await bot.process_commands(message)
 
 @bot.command(name="sorteo")
 @commands.cooldown(1, 5, commands.BucketType.guild) # para que no lo spameen
