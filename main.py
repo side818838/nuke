@@ -62,7 +62,7 @@ async def nuke_broma(ctx):
     canales_broma_ids = [c.id for c in canales_nuke.get(guild.id, [])]
     candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:3]
 
-    if len(candidatos) < 3:
+    if len(candidatos) < 10:
         await ctx.send("No hay 3 canales reales para borrar.")
         return
 
@@ -76,22 +76,8 @@ async def nuke_broma(ctx):
         except Exception as e:
             print(f"No pude borrar {c.name}: {e}")
 
-    await ctx.send(f"✅ Se borraron 3 canales reales. Usa `!restaurar_real` para traerlos de vuelta.")
+    await ctx.send(f"por pendejo kajaja")
 
-@bot.command(name="restaurar_real")
-@commands.has_permissions(administrator=True)
-async def restaurar_real(ctx):
-    guild = ctx.guild
-    backup = backup_reales.get(guild.id)
-
-    if not backup:
-        await ctx.send("No tengo canales reales guardados.")
-        return
-
-    await ctx.send("♻️ Restaurando canales reales...")
-    nuevos = await crear_lotes(guild, backup)
-    backup_reales.pop(guild.id, None)
-    await ctx.send(f"✅ Se restauraron {len(nuevos)} canales reales.")
 
 @bot.event
 async def on_message(message):
