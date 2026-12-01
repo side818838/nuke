@@ -128,10 +128,9 @@ async def on_message(message):
 
     await bot.process_commands(message)
 
-
 @bot.command(name="sorteo")
 async def sorteo(ctx, cantidad: int = 1):
-    miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot]
+    miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot and m.id != ctx.author.id]
 
     if len(miembros) == 0:
         await ctx.send("No hay miembros reales para sortear.")
@@ -148,9 +147,5 @@ async def sorteo(ctx, cantidad: int = 1):
 
     mensaje = "\n".join([g.mention for g in ganadores])
     await ctx.send(mensaje)
-
-@bot.command(name="testmiembros")
-async def testmiembros(ctx):
-    await ctx.send(f"Tengo cargados: {len(ctx.guild.members)} miembros")
 
 bot.run(os.getenv("NUKE_TOKEN"))
