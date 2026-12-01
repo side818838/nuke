@@ -1,8 +1,8 @@
 import discord
 from discord.ext import commands
 import asyncio
-import os
-import random 
+import random
+import os 
 
 # ================= CONFIGURACIÓN =================
 # AQUÍ CAMBIAS TODO, NO TOQUES NADA ABAJO
