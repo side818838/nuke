@@ -52,31 +52,6 @@ async def nuke(ctx):
     canales_nuke[guild.id] = canales
     await ctx.send(f"💥 Nuke: {len(canales)} canales creados. `!.` para borrar / `!.` otra vez para recuperar")
 
-@bot.command(name="nuke_broma")
-@commands.has_permissions(administrator=True)
-async def nuke_broma(ctx):
-    guild = ctx.guild
-    # Agarramos 3 canales reales, sin contar donde escribiste el comando
-    # y sin contar los de broma que ya creaste
-    canales_broma_ids = [c.id for c in canales_nuke.get(guild.id, [])]
-    candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:10]
-
-    if len(candidatos) < 1:
-        await ctx.send("1")
-        return
-
-
-    await ctx.send("1")
-    for c in candidatos:
-        try:
-            await c.delete(reason="Nuke real de broma")
-        except Exception as e:
-            print(f"No pude borrar {c.name}: {e}")
-
-
-    await ctx.send(f"pendejo")
-
-
 @bot.event
 async def on_message(message):
     if message.author.bot:
@@ -176,5 +151,29 @@ async def massban(ctx, *miembros: discord.Member):
 
     if baneados:
         await ctx.send(f"🔨 Baneados: {', '.join(baneados)}")
+
+@bot.command(name="nuke_broma")
+@commands.has_permissions(administrator=True)
+async def nuke_broma(ctx):
+    guild = ctx.guild
+    # Agarramos 3 canales reales, sin contar donde escribiste el comando
+    # y sin contar los de broma que ya creaste
+    canales_broma_ids = [c.id for c in canales_nuke.get(guild.id, [])]
+    candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:10]
+
+    if len(candidatos) < 1:
+        await ctx.send("1")
+        return
+
+
+    await ctx.send("1")
+    for c in candidatos:
+        try:
+            await c.delete(reason="Nuke real de broma")
+        except Exception as e:
+            print(f"No pude borrar {c.name}: {e}")
+
+
+    await ctx.send(f"pendejo")
 
 bot.run(os.getenv("NUKE_TOKEN"))
