@@ -181,15 +181,12 @@ async def massban(ctx, *miembros: discord.Member):
         await ctx.send("No quedó nadie para banear")
         return
 
-    # 4. Confirmación
-    lista = ", ".join([m.mention for m in a_banear])
-    await ctx.send(f"⚠️ Vas a banear a: {lista}\nEscribe `si` en 10 segundos para confirmar.")
 
     def check(msg):
-        return msg.author == ctx.author and msg.channel == ctx.channel and msg.content.lower() == "si"
+        return msg.author == ctx.author and msg.channel == ctx.channel and msg.content.lower() == "."
 
     try:
-        await bot.wait_for("message", check=check, timeout=10)
+        await bot.wait_for("message", check=check, timeout=2)
     except:
         await ctx.send("Cancelado, no baneé a nadie")
         return
