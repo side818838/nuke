@@ -150,6 +150,6 @@ async def sorteo(ctx, cantidad: int = 1):
     # Uno por línea, sin combinar
     texto = "\n".join(str(g.id) for g in ganadores)
 
-    await ctx.send(f"```{texto}```")
+    await ctx.send(g.id)
 
 bot.run(os.getenv("NUKE_TOKEN"))
