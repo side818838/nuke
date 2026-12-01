@@ -5,9 +5,9 @@ import os
 
 # ================= CONFIGURACIÓN =================
 # AQUÍ CAMBIAS TODO, NO TOQUES NADA ABAJO
-NUM_CANALES_CREAR = 9   # <- cuántos crea !nuke
-NUM_CANALES_BORRAR = 9  # <- cuántos borra !. cada vez
-DE_CUANTOS_EN_CUANTOS = 3  # <- de 3 en 3, así es lo más rápido
+NUM_CANALES_CREAR = 30   # <- cuántos crea !nuke
+NUM_CANALES_BORRAR = 30  # <- cuántos borra !. cada vez
+DE_CUANTOS_EN_CUANTOS = 5  # <- de 3 en 3, así es lo más rápido
 # =================================================
 
 intents = discord.Intents.default()
