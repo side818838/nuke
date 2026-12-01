@@ -181,9 +181,6 @@ async def massban(ctx, *miembros: discord.Member):
         await ctx.send("No quedó nadie para banear")
         return
 
-    except:
-        await ctx.send("Cancelado, no baneé a nadie")
-        return
 
     # 5. Banear
     baneados = []
