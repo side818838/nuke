@@ -16,11 +16,6 @@ NUM_CANALES_BORRAR = 3  # <- cuántos borra !. cada vez
 DE_CUANTOS_EN_CUANTOS = 1 # <- de 3 en 3, así es lo más rápido
 # =================================================
 
-intents = discord.Intents.default()
-intents.guilds = True
-intents.message_content = True
-
-bot = commands.Bot(command_prefix="!", intents=intents)
 
 info_nuke = {}
 canales_nuke = {}
