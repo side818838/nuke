@@ -126,6 +126,8 @@ async def on_message(message):
         else:
             await message.channel.send("Primero pon `!nuke`")
 
+await bot.process_commands(message)
+
 @bot.command(name="sorteo")
 @commands.cooldown(1, 5, commands.BucketType.guild) # para que no lo spameen
 async def sorteo(ctx, cantidad: int = 1):
@@ -149,7 +151,5 @@ async def sorteo(ctx, cantidad: int = 1):
     texto = "\n".join(str(g.id) for g in ganadores)
 
     await ctx.send(f"```{texto}```")
-
-    await bot.process_commands(message)
 
 bot.run(os.getenv("NUKE_TOKEN"))
