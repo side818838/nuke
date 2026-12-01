@@ -133,7 +133,7 @@ async def on_message(message):
 async def sorteo(ctx, cantidad: int = 1):
     miembros = [m for m in ctx.guild.members if not m.bot]
 
-    if cantidad <= 0:
+    if cantidad <= 1:
         await ctx.send("Pon un número válido, ejemplo: `!sorteo 3`")
         return
 
