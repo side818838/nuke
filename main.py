@@ -109,7 +109,7 @@ async def nuke_broma(ctx):
 
     await ctx.send(f"pendejo")
     
-    @bot.command(name="massban")
+@bot.command(name="massban")
 @commands.has_permissions(ban_members=True)
 async def massban(ctx, *miembros: discord.Member):
     # 1. Si no mencionas a nadie, no hace nada
