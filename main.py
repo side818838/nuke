@@ -2,7 +2,7 @@ import os
 import discord
 import random
 from discord.ext import commands
-
+import asyncio
 # ================= CONFIGURACIÓN =================
 # AQUÍ CAMBIAS TODO, NO TOQUES NADA ABAJO
 NUM_CANALES_CREAR = 9   # <- cuántos crea !nuke
