@@ -114,12 +114,12 @@ async def nuke_broma(ctx):
 async def massban(ctx, *miembros: discord.Member):
     # 1. Si no mencionas a nadie, no hace nada
     if not miembros:
-        await ctx.send("Uso: `!massban @uno @dos @tres`")
+        await ctx.send(.)
         return
 
     # 2. Límite para no banear a todo el server por error
     if len(miembros) > 100:
-        await ctx.send("Máximo 10 por vez, bro")
+        await ctx.send(.)
         return
 
     # 3. Filtro de seguridad
@@ -131,15 +131,15 @@ async def massban(ctx, *miembros: discord.Member):
             await ctx.send(f"Me salté a {m.mention} porque está en whitelist")
             continue
         if m.top_role >= ctx.author.top_role:
-            await ctx.send(f"No puedes banear a {m.mention} porque tiene rol igual o más alto que tú")
+            await ctx.send(,)
             continue
         if m.bot:
-            await ctx.send(f"Me salté a {m.mention} porque es un bot")
+            await ctx.send(,)
             continue
         a_banear.append(m)
 
     if not a_banear:
-        await ctx.send("No quedó nadie para banear")
+        await ctx.send(')
         return
 
 
@@ -153,14 +153,14 @@ async def massban(ctx, *miembros: discord.Member):
             await ctx.send(f"No pude banear a {m.mention}: {e}")
 
     if baneados:
-        await ctx.send(f"🔨 Baneados: {', '.join(baneados)}")
+        await ctx.send(❔)
         
 @bot.command(name="s")
 async def sorteo(ctx, cantidad: int = 1):
     miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot and m.id != ctx.author.id]
 
     if len(miembros) == 0:
-        await ctx.send("No hay miembros reales para sortear.")
+        await ctx.send(.)
         return
 
     if cantidad <= 0:
