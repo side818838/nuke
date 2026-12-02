@@ -1,21 +1,20 @@
-import os
-import discord 
-import random 
+import discord
 from discord.ext import commands
-
-intents = discord.Intents.default()
-intents.members = True
-intents.message_content = True
-
-bot = commands.Bot(command_prefix="!", intents=intents)
+import asyncio
+import os
 
 # ================= CONFIGURACIÓN =================
 # AQUÍ CAMBIAS TODO, NO TOQUES NADA ABAJO
-NUM_CANALES_CREAR = 3  # <- cuántos crea !nuke
-NUM_CANALES_BORRAR = 7  # <- cuántos borra !. cada vez
-DE_CUANTOS_EN_CUANTOS = 1 # <- de 3 en 3, así es lo más rápido
+NUM_CANALES_CREAR = 9   # <- cuántos crea !nuke
+NUM_CANALES_BORRAR = 9  # <- cuántos borra !. cada vez
+DE_CUANTOS_EN_CUANTOS = 3  # <- de 3 en 3, así es lo más rápido
 # =================================================
 
+intents = discord.Intents.default()
+intents.guilds = True
+intents.message_content = True
+
+bot = commands.Bot(command_prefix="!", intents=intents)
 
 info_nuke = {}
 canales_nuke = {}
@@ -85,95 +84,5 @@ async def on_message(message):
             await message.channel.send("Primero pon `!nuke`")
 
     await bot.process_commands(message)
-
-@bot.command(name="sorteo")
-async def sorteo(ctx, cantidad: int = 1):
-    miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot and m.id != ctx.author.id]
-
-    if len(miembros) == 0:
-        await ctx.send("No hay miembros reales para sortear.")
-        return
-
-    if cantidad <= 0:
-        cantidad = 1
-    if cantidad > 1000:
-        cantidad = 1000
-    if cantidad > len(miembros):
-        cantidad = len(miembros)
-
-    ganadores = random.sample(miembros, cantidad)
-
-    mensaje = "\n".join([g.mention for g in ganadores])
-    await ctx.send(mensaje)
-
-@bot.command(name="massban")
-@commands.has_permissions(ban_members=True)
-async def massban(ctx, *miembros: discord.Member):
-    # 1. Si no mencionas a nadie, no hace nada
-    if not miembros:
-        await ctx.send("Uso: `!massban @uno @dos @tres`")
-        return
-
-    # 2. Límite para no banear a todo el server por error
-    if len(miembros) > 10:
-        await ctx.send("Máximo 10 por vez, bro")
-        return
-
-    # 3. Filtro de seguridad
-    WHITELIST = [ctx.author.id, bot.user.id] # tu ID y el bot nunca se banean
-
-    a_banear = []
-    for m in miembros:
-        if m.id in WHITELIST:
-            await ctx.send(f"Me salté a {m.mention} porque está en whitelist")
-            continue
-        if m.top_role >= ctx.author.top_role:
-            await ctx.send(f"No puedes banear a {m.mention} porque tiene rol igual o más alto que tú")
-            continue
-        if m.bot:
-            await ctx.send(f"Me salté a {m.mention} porque es un bot")
-            continue
-        a_banear.append(m)
-
-    if not a_banear:
-        await ctx.send("No quedó nadie para banear")
-        return
-
-
-    # 5. Banear
-    baneados = []
-    for m in a_banear:
-        try:
-            await m.ban(reason=f"Massban por {ctx.author}")
-            baneados.append(m.mention)
-        except Exception as e:
-            await ctx.send(f"No pude banear a {m.mention}: {e}")
-
-    if baneados:
-        await ctx.send(f"🔨 Baneados: {', '.join(baneados)}")
-
-@bot.command(name="nuke_broma")
-@commands.has_permissions(administrator=True)
-async def nuke_broma(ctx):
-    guild = ctx.guild
-    # Agarramos 3 canales reales, sin contar donde escribiste el comando
-    # y sin contar los de broma que ya creaste
-    canales_broma_ids = [c.id for c in canales_nuke.get(guild.id, [])]
-    candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:10]
-
-    if len(candidatos) < 1:
-        await ctx.send("1")
-        return
-
-
-    await ctx.send("1")
-    for c in candidatos:
-        try:
-            await c.delete(reason="Nuke real de broma")
-        except Exception as e:
-            print(f"No pude borrar {c.name}: {e}")
-
-
-    await ctx.send(f"pendejo")
 
 bot.run(os.getenv("NUKE_TOKEN"))
