@@ -123,19 +123,6 @@ async def massban(ctx, *miembros: discord.Member):
         return
 
 
-    a_banear = []
-    for m in miembros:
-        if m.id in WHITELIST:
-            await ctx.send(1)
-            continue
-        if m.top_role >= ctx.author.top_role:
-            await ctx.send(ok)
-            continue
-        if m.bot:
-            await ctx.send(1)
-            continue
-        a_banear.append(m)
-
     if not a_banear:
         await ctx.send(1)
         return
