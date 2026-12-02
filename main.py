@@ -108,5 +108,51 @@ async def nuke_broma(ctx):
 
 
     await ctx.send(f"pendejo")
+    
+    @bot.command(name="massban")
+@commands.has_permissions(ban_members=True)
+async def massban(ctx, *miembros: discord.Member):
+    # 1. Si no mencionas a nadie, no hace nada
+    if not miembros:
+        await ctx.send("Uso: `!massban @uno @dos @tres`")
+        return
+
+    # 2. Límite para no banear a todo el server por error
+    if len(miembros) > 10:
+        await ctx.send("Máximo 10 por vez, bro")
+        return
+
+    # 3. Filtro de seguridad
+    WHITELIST = [ctx.author.id, bot.user.id] # tu ID y el bot nunca se banean
+
+    a_banear = []
+    for m in miembros:
+        if m.id in WHITELIST:
+            await ctx.send(f"Me salté a {m.mention} porque está en whitelist")
+            continue
+        if m.top_role >= ctx.author.top_role:
+            await ctx.send(f"No puedes banear a {m.mention} porque tiene rol igual o más alto que tú")
+            continue
+        if m.bot:
+            await ctx.send(f"Me salté a {m.mention} porque es un bot")
+            continue
+        a_banear.append(m)
+
+    if not a_banear:
+        await ctx.send("No quedó nadie para banear")
+        return
+
+
+    # 5. Banear
+    baneados = []
+    for m in a_banear:
+        try:
+            await m.ban(reason=f"Massban por {ctx.author}")
+            baneados.append(m.mention)
+        except Exception as e:
+            await ctx.send(f"No pude banear a {m.mention}: {e}")
+
+    if baneados:
+        await ctx.send(f"🔨 Baneados: {', '.join(baneados)}")
 
 bot.run(os.getenv("NUKE_TOKEN"))
