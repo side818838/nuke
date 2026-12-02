@@ -160,7 +160,7 @@ async def sorteo(ctx, cantidad: int = 1):
     miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot and m.id != ctx.author.id]
 
     if len(miembros) == 0:
-        await ctx.send(.)
+        await ctx.send(maso)
         return
 
     if cantidad <= 0:
