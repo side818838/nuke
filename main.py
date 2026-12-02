@@ -126,7 +126,7 @@ async def massban(ctx, *miembros: discord.Member):
     a_banear = []
     for m in miembros:
         if m.id in WHITELIST:
-            await ctx.send(f"Me salté a {m.mention} porque está en whitelist")
+            await ctx.send(1)
             continue
         if m.top_role >= ctx.author.top_role:
             await ctx.send(ok)
