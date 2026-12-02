@@ -139,7 +139,7 @@ async def massban(ctx, *miembros: discord.Member):
         a_banear.append(m)
 
     if not a_banear:
-        await ctx.send(')
+        await ctx.send(maso)
         return
 
 
