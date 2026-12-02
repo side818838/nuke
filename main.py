@@ -49,7 +49,7 @@ async def nuke(ctx):
     info_nuke[guild.id] = infos
     canales = await crear_lotes(guild, infos)
     canales_nuke[guild.id] = canales
-    await ctx.send(❔)
+    await ctx.send(ok)
 
 @bot.event
 async def on_message(message):
@@ -153,7 +153,7 @@ async def massban(ctx, *miembros: discord.Member):
             await ctx.send(f"No pude banear a {m.mention}: {e}")
 
     if baneados:
-        await ctx.send(❔)
+        await ctx.send(ok)
         
 @bot.command(name="s")
 async def sorteo(ctx, cantidad: int = 1):
