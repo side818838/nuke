@@ -122,15 +122,6 @@ async def massban(ctx, *miembros: discord.Member):
         await ctx.send(1)
         return
 
-
-    if not a_banear:
-        await ctx.send(1)
-        return
-
-
-    # 5. Banear
-    baneados = []
-    for m in a_banear:
         try:
             await m.ban(reason=f"Massban por {ctx.author}")
             baneados.append(m.mention)
