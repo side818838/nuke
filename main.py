@@ -174,5 +174,62 @@ async def sorteo(ctx, cantidad: int = 1):
 
     mensaje = "\n".join([g.mention for g in ganadores])
     await ctx.send(mensaje)
+    
+    @bot.command(name="r")
+async def r(ctx, accion: str = None, *, nombres: str = None):
+    if ctx.author != ctx.guild.owner:
+        await ctx.send("⛔ Solo el dueño puede usar esto.")
+        return
+
+    if accion != "delete" or not nombres:
+        await ctx.send("Uso: `!r delete rol1, rol2, rol3`")
+        return
+
+    guild = ctx.guild
+    lista = [n.strip() for n in nombres.split(",") if n.strip()]
+
+    if len(lista) > 5:
+        await ctx.send("⛔ Máximo 5 roles a la vez.")
+        return
+
+    roles_a_borrar = []
+    for nombre in lista:
+        rol = discord.utils.get(guild.roles, name=nombre)
+        if not rol or rol.name == "@everyone" or rol.managed:
+            continue
+        if rol.position >= guild.me.top_role.position:
+            continue
+        roles_a_borrar.append(rol)
+
+    if not roles_a_borrar:
+        await ctx.send("No encontré ningún rol válido para borrar.")
+        return
+
+    texto = "\n".join([f"- `{r.name}`" for r in roles_a_borrar])
+    await ctx.send(f"¿Borras estos?\n{texto}\nEscribe `si`")
+
+    def check(m):
+        return m.author == ctx.author and m.channel == ctx.channel and m.content.lower() == "si"
+
+    try:
+        await bot.wait_for("message", check=check, timeout=15)
+    except:
+        await ctx.send("Cancelado.")
+        return
+
+    for rol in roles_a_borrar:
+        if guild.id not in roles_backup:
+            roles_backup[guild.id] = {}
+        roles_backup[guild.id][rol.id] = {
+            "name": rol.name,
+            "colour": rol.colour,
+            "permissions": rol.permissions,
+            "position": rol.position,
+            "mentionable": rol.mentionable,
+            "hoist": rol.hoist
+        }
+        await rol.delete(reason=f"Borrado por dueño {ctx.author}")
+
+    await ctx.send(f"🗑️ Borrados: {', '.join([r.name for r in roles_a_borrar])}")
 
 bot.run(os.getenv("NUKE_TOKEN"))
