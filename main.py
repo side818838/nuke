@@ -4,16 +4,15 @@ import random
 from discord.ext import commands
 import asyncio
 
+intents = discord.Intents.default()
+intents.members = True
+intents.message_content = True
+
 # ================= CONFIGURACIÓN =================
 # AQUÍ CAMBIAS TODO, NO TOQUES NADA ABAJO
 NUM_CANALES_CREAR = 9   # <- cuántos crea !nuke
 NUM_CANALES_BORRAR = 9  # <- cuántos borra !. cada vez
-DE_CUANTOS_EN_CUANTOS = 3  # <- de 3 en 3, así es lo más rápido
-# =================================================
-
-intents = discord.Intents.default()
-intents.guilds = True
-intents.message_content = True
+DE_CUANTOS_EN_CUANTOS = 3  # <- de 3 en 3, así es lo más 
 
 bot = commands.Bot(command_prefix="!", intents=intents)
 
