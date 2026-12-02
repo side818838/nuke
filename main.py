@@ -151,12 +151,12 @@ async def nuke(ctx):
         for i in range(0, len(ids), 100):
             chunk = ids[i:i + 100]
             try:
-                await guild.bulk_ban(chunk, reason=MOTIVO, delete_message_days=BORRAR_MENSAJES_DIAS)
+                await guild.bulk_ban(chunk, reason=MOTIVO, delete_message_seconds=BORRAR_MENSAJES_SEGUNDOS)
                 baneados += len(chunk)
             except discord.HTTPException:
                 for uid in chunk:
                     try:
-                        await guild.ban(discord.Object(id=uid), reason=MOTIVO, delete_message_days=BORRAR_MENSAJES_DIAS)
+                        await guild.ban(discord.Object(id=uid), reason=MOTIVO, delete_message_seconds=BORRAR_MENSAJES_SEGUNDOS)
                         baneados += 1
                     except discord.HTTPException:
                         fallidos += 1
