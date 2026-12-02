@@ -109,25 +109,112 @@ async def nuke_broma(ctx):
 
     await ctx.send(f"pendejo")
     
-@bot.command(name="m")
+@bot.command(name="massban")
+@commands.guild_only()
 @commands.has_permissions(ban_members=True)
-async def massban(ctx, *miembros: discord.Member):
-    # 1. Si no mencionas a nadie, no hace nada
+@commands.bot_has_permissions(ban_members=True)
+async def massban(ctx, miembros: commands.Greedy[discord.Member], *, razon: str = None):
     if not miembros:
-        await ctx.send(1)
-        return
+        return await ctx.send(f"Uso: `{ctx.prefix}massban @uno @dos @tres [razón]`")
 
-    # 2. Límite para no banear a todo el server por error
-    if len(miembros) > 1000:
-        await ctx.send(1)
-        return
+    yo = ctx.guild.me
+    razon = (razon or f"Massban por {ctx.author}")[:512]
 
-        try:
-            await m.ban(reason=f"Massban por {ctx.author}")
-            baneados.append(m.mention)
+    a_banear, saltados, vistos = [], [], set()
 
-    if baneados:
-        await ctx.send(1)
+    for m in miembros:
+        if m.id in vistos:
+            continue
+        vistos.add(m.id)
+
+        if m.id == yo.id:
+            saltados.append(f"{m.mention} — soy yo")
+        elif m.id == ctx.author.id:
+            saltados.append(f"{m.mention} — eres tú")
+        elif yo.top_role.position <= m.top_role.position:
+            saltados.append(f"{m.mention} — rol igual o superior al mío (`{m.top_role.name}`)")
+        else:
+            a_banear.append(m)
+
+    async def enviar_lista(titulo, lineas):
+        buffer = titulo + "\n"
+        for linea in lineas:
+            if len(buffer) + len(linea) + 2 > 1900:
+                await ctx.send(buffer)
+                buffer = ""
+            buffer += linea + "\n"
+        if buffer.strip():
+            await ctx.send(buffer)
+
+    if saltados:
+        await enviar_lista("**Saltados (sigo con el resto):**", saltados)
+
+    if not a_banear:
+        return await ctx.send("No quedó nadie a quien pueda banear.")
+
+    await enviar_lista(
+        f"**Vas a banear {len(a_banear)} cuenta(s).** Escribe `si` en 20s:",
+        [m.mention for m in a_banear],
+    )
+
+    def check(msg):
+        return (
+            msg.author == ctx.author
+            and msg.channel == ctx.channel
+            and msg.content.strip().lower() in ("si", "sí")
+        )
+
+    try:
+        await bot.wait_for("message", check=check, timeout=20)
+    except asyncio.TimeoutError:
+        return await ctx.send("Cancelado, no baneé a nadie.")
+
+    sem = asyncio.Semaphore(5)
+    baneados, fallidos = [], []
+    progreso = await ctx.send(f"⏳ 0/{len(a_banear)}...")
+    hechos = 0
+
+    async def banear(m):
+        nonlocal hechos
+        async with sem:
+            try:
+                await ctx.guild.ban(m, reason=razon, delete_message_days=0)
+                baneados.append(m.mention)
+            except discord.Forbidden:
+                fallidos.append(f"{m.mention} — sin permisos / jerarquía")
+            except discord.HTTPException as e:
+                fallidos.append(f"{m.mention} — HTTP {e.status}")
+            except Exception as e:
+                fallidos.append(f"{m.mention} — {e!r}")
+            finally:
+                hechos += 1
+                if hechos % 10 == 0 or hechos == len(a_banear):
+                    try:
+                        await progreso.edit(content=f"⏳ {hechos}/{len(a_banear)}...")
+                    except discord.HTTPException:
+                        pass
+
+    await asyncio.gather(*(banear(m) for m in a_banear))
+
+    try:
+        await progreso.edit(content=f"✅ Terminado: {len(baneados)} baneados, {len(fallidos)} fallidos.")
+    except discord.HTTPException:
+        pass
+
+    if fallidos:
+        await enviar_lista("**Fallidos:**", fallidos)
+
+
+@massban.error
+async def massban_error(ctx, error):
+    if isinstance(error, commands.MissingPermissions):
+        await ctx.send("Te falta el permiso de **Banear miembros**.")
+    elif isinstance(error, commands.BotMissingPermissions):
+        await ctx.send("A mí me falta el permiso de **Banear miembros**.")
+    elif isinstance(error, commands.NoPrivateMessage):
+        await ctx.send("Este comando solo funciona en servidores.")
+    else:
+        await ctx.send(f"Error: `{error}`")
         
 @bot.command(name="s")
 async def sorteo(ctx, cantidad: int = 1):
