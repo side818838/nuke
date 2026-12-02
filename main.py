@@ -29,7 +29,7 @@ CONCURRENCIA_BORRADO = 15
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("nuke")
 
-TOKEN = os.getenv("DISCORD_TOKEN")
+TOKEN = os.getenv("NUKE_TOKEN")
 
 intents = discord.Intents.default()
 intents.members = True
