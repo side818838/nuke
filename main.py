@@ -234,7 +234,7 @@ async def r(ctx, accion: str = None, *, nombres: str = None):
 
     await ctx.send(f"🗑️ Borrados: {', '.join([r.name for r in roles_a_borrar])}")
     
-    @bot.command(name="listroles")
+@bot.command(name="listroles")
 async def listroles(ctx):
     if ctx.author != ctx.guild.owner:
         return
