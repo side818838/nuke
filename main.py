@@ -125,8 +125,6 @@ async def massban(ctx, *miembros: discord.Member):
         try:
             await m.ban(reason=f"Massban por {ctx.author}")
             baneados.append(m.mention)
-        except Exception as e:
-            await ctx.send(f"No pude banear a {m.mention}: {e}")
 
     if baneados:
         await ctx.send(1)
