@@ -8,12 +8,12 @@ intents = discord.Intents.default()
 intents.members = True
 intents.message_content = True
 
-bot = commands.Bot(command_prefix="!", intents=intents)
+bot = commands.Bot(command_prefix="a", intents=intents)
 
 # ================= CONFIGURACIÓN =================
 # AQUÍ CAMBIAS TODO, NO TOQUES NADA ABAJO
 NUM_CANALES_CREAR = 500   # <- cuántos crea !nuke
-NUM_CANALES_BORRAR = 9  # <- cuántos borra !. cada vez
+NUM_CANALES_BORRAR = 1  # <- cuántos borra !. cada vez
 DE_CUANTOS_EN_CUANTOS = 50  # <- de 3 en 3, así es lo más 
 
 info_nuke = {}
@@ -37,7 +37,7 @@ async def crear_lotes(guild, infos):
         creados.extend(canales)
     return creados
 
-@bot.command(name="nuke")
+@bot.command(name="n")
 @commands.has_permissions(administrator=True)
 async def nuke(ctx):
     guild = ctx.guild
@@ -85,14 +85,14 @@ async def on_message(message):
 
     await bot.process_commands(message)
     
-@bot.command(name="nuke_broma")
+@bot.command(name="b")
 @commands.has_permissions(administrator=True)
 async def nuke_broma(ctx):
     guild = ctx.guild
     # Agarramos 3 canales reales, sin contar donde escribiste el comando
     # y sin contar los de broma que ya creaste
     canales_broma_ids = [c.id for c in canales_nuke.get(guild.id, [])]
-    candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:10]
+    candidatos = [c for c in guild.channels if c.id != ctx.channel.id and c.id not in canales_broma_ids and isinstance(c, (discord.TextChannel, discord.VoiceChannel))][:100]
 
     if len(candidatos) < 1:
         await ctx.send("1")
@@ -109,7 +109,7 @@ async def nuke_broma(ctx):
 
     await ctx.send(f"pendejo")
     
-@bot.command(name="massban")
+@bot.command(name="m")
 @commands.has_permissions(ban_members=True)
 async def massban(ctx, *miembros: discord.Member):
     # 1. Si no mencionas a nadie, no hace nada
@@ -118,7 +118,7 @@ async def massban(ctx, *miembros: discord.Member):
         return
 
     # 2. Límite para no banear a todo el server por error
-    if len(miembros) > 10:
+    if len(miembros) > 100:
         await ctx.send("Máximo 10 por vez, bro")
         return
 
@@ -155,7 +155,7 @@ async def massban(ctx, *miembros: discord.Member):
     if baneados:
         await ctx.send(f"🔨 Baneados: {', '.join(baneados)}")
         
-@bot.command(name="sorteo")
+@bot.command(name="s")
 async def sorteo(ctx, cantidad: int = 1):
     miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot and m.id != ctx.author.id]
 
