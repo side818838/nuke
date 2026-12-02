@@ -175,7 +175,7 @@ async def sorteo(ctx, cantidad: int = 1):
     mensaje = "\n".join([g.mention for g in ganadores])
     await ctx.send(mensaje)
     
-    @bot.command(name="r")
+@bot.command(name="r")
 async def r(ctx, accion: str = None, *, nombres: str = None):
     if ctx.author != ctx.guild.owner:
         await ctx.send("⛔ Solo el dueño puede usar esto.")
