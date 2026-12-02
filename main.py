@@ -155,7 +155,7 @@ async def massban(ctx, *miembros: discord.Member):
     if baneados:
         await ctx.send(f"🔨 Baneados: {', '.join(baneados)}")
         
-        @bot.command(name="sorteo")
+@bot.command(name="sorteo")
 async def sorteo(ctx, cantidad: int = 1):
     miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot and m.id != ctx.author.id]
 
