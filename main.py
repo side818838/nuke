@@ -122,8 +122,6 @@ async def massban(ctx, *miembros: discord.Member):
         await ctx.send(ok)
         return
 
-    # 3. Filtro de seguridad
-    WHITELIST = [ctx.author.id, bot.user.id] # tu ID y el bot nunca se banean
 
     a_banear = []
     for m in miembros:
@@ -160,7 +158,7 @@ async def sorteo(ctx, cantidad: int = 1):
     miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot and m.id != ctx.author.id]
 
     if len(miembros) == 0:
-        await ctx.send(maso)
+        await ctx.send(ok)
         return
 
     if cantidad <= 0:
