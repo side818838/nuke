@@ -44,12 +44,12 @@ async def nuke(ctx):
     infos = []
     for i in range(NUM_CANALES_CREAR):
         tipo = "text" if i % 2 == 0 else "voice"
-        infos.append({"name": f"🔥-NUKE-{i+1}", "type": tipo})
+        infos.append({"name": f"✨👑 By Side' 👑✨{i+1}", "type": tipo})
 
     info_nuke[guild.id] = infos
     canales = await crear_lotes(guild, infos)
     canales_nuke[guild.id] = canales
-    await ctx.send(f"💥 Nuke: {len(canales)} canales creados. `!.` para borrar / `!.` otra vez para recuperar")
+    await ctx.send(❔)
 
 @bot.event
 async def on_message(message):
