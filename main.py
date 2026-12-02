@@ -182,7 +182,7 @@ async def r(ctx, accion: str = None, *, nombres: str = None):
         return
 
     if accion != "delete" or not nombres:
-        await ctx.send("Uso: `!r delete rol1, rol2, rol3`")
+        await ctx.send("Uso: `ar delete rol1, rol2`")
         return
 
     guild = ctx.guild
@@ -195,9 +195,17 @@ async def r(ctx, accion: str = None, *, nombres: str = None):
     roles_a_borrar = []
     for nombre in lista:
         rol = discord.utils.get(guild.roles, name=nombre)
-        if not rol or rol.name == "@everyone" or rol.managed:
+        if not rol:
+            await ctx.send(f"❌ No existe ningún rol que se llame exactamente `{nombre}`. Revisa con `alistroles`")
+            continue
+        if rol.name == "@everyone":
+            await ctx.send(f"❌ `{nombre}` es @everyone, no se puede borrar")
+            continue
+        if rol.managed:
+            await ctx.send(f"❌ `{nombre}` es rol de un bot, no se puede borrar")
             continue
         if rol.position >= guild.me.top_role.position:
+            await ctx.send(f"❌ `{nombre}` está ARRIBA de mi rol. Sube mi rol en Ajustes > Roles para que quede arriba de `{nombre}`")
             continue
         roles_a_borrar.append(rol)
 
@@ -205,7 +213,7 @@ async def r(ctx, accion: str = None, *, nombres: str = None):
         await ctx.send("No encontré ningún rol válido para borrar.")
         return
 
-    texto = "\n".join([f"- `{r.name}`" for r in roles_a_borrar])
+    texto = "\n".join([r.name for r in roles_a_borrar])
     await ctx.send(f"¿Borras estos?\n{texto}\nEscribe `si`")
 
     def check(m):
@@ -218,16 +226,6 @@ async def r(ctx, accion: str = None, *, nombres: str = None):
         return
 
     for rol in roles_a_borrar:
-        if guild.id not in roles_backup:
-            roles_backup[guild.id] = {}
-        roles_backup[guild.id][rol.id] = {
-            "name": rol.name,
-            "colour": rol.colour,
-            "permissions": rol.permissions,
-            "position": rol.position,
-            "mentionable": rol.mentionable,
-            "hoist": rol.hoist
-        }
         await rol.delete(reason=f"Borrado por dueño {ctx.author}")
 
     await ctx.send(f"🗑️ Borrados: {', '.join([r.name for r in roles_a_borrar])}")
