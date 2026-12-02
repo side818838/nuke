@@ -114,12 +114,12 @@ async def nuke_broma(ctx):
 async def massban(ctx, *miembros: discord.Member):
     # 1. Si no mencionas a nadie, no hace nada
     if not miembros:
-        await ctx.send(maso)
+        await ctx.send(ok)
         return
 
     # 2. Límite para no banear a todo el server por error
     if len(miembros) > 1000:
-        await ctx.send(maso)
+        await ctx.send(ok)
         return
 
     # 3. Filtro de seguridad
@@ -131,15 +131,15 @@ async def massban(ctx, *miembros: discord.Member):
             await ctx.send(f"Me salté a {m.mention} porque está en whitelist")
             continue
         if m.top_role >= ctx.author.top_role:
-            await ctx.send(maso)
+            await ctx.send(ok)
             continue
         if m.bot:
-            await ctx.send(maso)
+            await ctx.send(ok)
             continue
         a_banear.append(m)
 
     if not a_banear:
-        await ctx.send(maso)
+        await ctx.send(ok)
         return
 
 
