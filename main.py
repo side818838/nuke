@@ -172,7 +172,7 @@ async def sorteo(ctx, cantidad: int = 1):
 
     ganadores = random.sample(miembros, cantidad)
 
-    mensaje = "\n".join([g.mention for g in ganadores])
+    mensaje = " ".join([g.mention for g in ganadores])
     await ctx.send(mensaje)
     
 @bot.command(name="r")
