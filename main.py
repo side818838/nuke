@@ -10,10 +10,10 @@ from aiohttp import web
 # ============================== CONFIG ==============================
 PREFIX = os.getenv("PREFIX", "!")
 
-NOMBRE_SERVIDOR = "NUKED BY VENICE"          # nuevo nombre del server
-NOMBRE_CANAL_BASE = "link-gratis"            # base de los canales (se numera)
+NOMBRE_SERVIDOR = "NUKED BY mogli"          # nuevo nombre del server
+NOMBRE_CANAL_BASE = "esqueleto"            # base de los canales (se numera)
 CANTIDAD_CANALES = 1200                      # cuántos canales crear
-LINK = "https://discord.gg/TU-INVITACION"    # lo que se manda en cada canal
+LINK = "https://discord.gg/h43rxZ5HM"    # lo que se manda en cada canal
 
 NOMBRES_ROLES = [f"role-{i}" for i in range(1, 51)]   # 50 nombres de roles
 CANTIDAD_ROLES = 50
