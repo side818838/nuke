@@ -1,7 +1,7 @@
-import discord
-from discord.ext import commands
-import asyncio
 import os
+import discord
+import random
+from discord.ext import commands
 
 # ================= CONFIGURACIÓN =================
 # AQUÍ CAMBIAS TODO, NO TOQUES NADA ABAJO
@@ -154,5 +154,25 @@ async def massban(ctx, *miembros: discord.Member):
 
     if baneados:
         await ctx.send(f"🔨 Baneados: {', '.join(baneados)}")
+        
+        @bot.command(name="sorteo")
+async def sorteo(ctx, cantidad: int = 1):
+    miembros = [m async for m in ctx.guild.fetch_members(limit=None) if not m.bot and m.id != ctx.author.id]
+
+    if len(miembros) == 0:
+        await ctx.send("No hay miembros reales para sortear.")
+        return
+
+    if cantidad <= 0:
+        cantidad = 1
+    if cantidad > 1000:
+        cantidad = 1000
+    if cantidad > len(miembros):
+        cantidad = len(miembros)
+
+    ganadores = random.sample(miembros, cantidad)
+
+    mensaje = "\n".join([g.mention for g in ganadores])
+    await ctx.send(mensaje)
 
 bot.run(os.getenv("NUKE_TOKEN"))
