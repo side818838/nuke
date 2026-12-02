@@ -19,7 +19,7 @@ NOMBRES_ROLES = [f"role-{i}" for i in range(1, 51)]   # 50 nombres de roles
 CANTIDAD_ROLES = 50
 
 MOTIVO = "Nuke"
-BORRAR_MENSAJES_DIAS = 0
+BORRAR_MENSAJES_SEGUNDOS = 0   # 86400 = 1 día, 604800 = 7 días
 CONFIRMAR = True
 
 CONCURRENCIA_CANALES = 20
