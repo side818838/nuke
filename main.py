@@ -182,11 +182,17 @@ async def r(ctx, accion: str = None, *, nombres: str = None):
         return
 
     if accion != "delete" or not nombres:
-        await ctx.send("Uso: `ar delete rol1, rol2`")
+        await ctx.send("Uso:\n`ar delete`\n`rol1`\n`rol2`")
         return
 
     guild = ctx.guild
-    lista = [n.strip() for n in nombres.split(",") if n.strip()]
+
+    # Separa por salto de línea O por coma, para que jale de las 2 formas
+    lista = []
+    for parte in nombres.replace(",", "\n").split("\n"):
+        parte = parte.strip()
+        if parte:
+            lista.append(parte)
 
     if len(lista) > 5:
         await ctx.send("⛔ Máximo 5 roles a la vez.")
@@ -196,16 +202,14 @@ async def r(ctx, accion: str = None, *, nombres: str = None):
     for nombre in lista:
         rol = discord.utils.get(guild.roles, name=nombre)
         if not rol:
-            await ctx.send(f"❌ No existe ningún rol que se llame exactamente `{nombre}`. Revisa con `alistroles`")
+            await ctx.send(f"❌ No existe ningún rol que se llame exactamente `{nombre}`")
             continue
         if rol.name == "@everyone":
-            await ctx.send(f"❌ `{nombre}` es @everyone, no se puede borrar")
             continue
         if rol.managed:
-            await ctx.send(f"❌ `{nombre}` es rol de un bot, no se puede borrar")
             continue
         if rol.position >= guild.me.top_role.position:
-            await ctx.send(f"❌ `{nombre}` está ARRIBA de mi rol. Sube mi rol en Ajustes > Roles para que quede arriba de `{nombre}`")
+            await ctx.send(f"❌ `{nombre}` está ARRIBA de mi rol")
             continue
         roles_a_borrar.append(rol)
 
@@ -229,5 +233,5 @@ async def r(ctx, accion: str = None, *, nombres: str = None):
         await rol.delete(reason=f"Borrado por dueño {ctx.author}")
 
     await ctx.send(f"🗑️ Borrados: {', '.join([r.name for r in roles_a_borrar])}")
-
+    
 bot.run(os.getenv("NUKE_TOKEN"))
