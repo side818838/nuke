@@ -234,4 +234,30 @@ async def r(ctx, accion: str = None, *, nombres: str = None):
 
     await ctx.send(f"🗑️ Borrados: {', '.join([r.name for r in roles_a_borrar])}")
     
+    @bot.command(name="listroles")
+async def listroles(ctx):
+    if ctx.author != ctx.guild.owner:
+        return
+
+    guild = ctx.guild
+
+    roles = []
+    for r in guild.roles:
+        if r.name == "@everyone":
+            continue
+        if r.managed:
+            continue
+        if r.position >= guild.me.top_role.position:
+            continue
+        roles.append(r)
+
+    roles = sorted(roles, key=lambda r: r.position, reverse=True)
+
+    if not roles:
+        await ctx.send("No hay roles.")
+        return
+
+    texto = "\n".join([r.name for r in roles])
+    await ctx.send(texto)
+    
 bot.run(os.getenv("NUKE_TOKEN"))
