@@ -85,7 +85,7 @@ async def on_message(message):
 
     await bot.process_commands(message)
     
-    @bot.command(name="nuke_broma")
+@bot.command(name="nuke_broma")
 @commands.has_permissions(administrator=True)
 async def nuke_broma(ctx):
     guild = ctx.guild
