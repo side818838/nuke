@@ -10,6 +10,9 @@ from aiohttp import web
 # ============================== CONFIG ==============================
 PREFIX = os.getenv("PREFIX", "!")
 
+# Solo este usuario puede lanzar el nuke. La env var OWNER_ID lo sobrescribe.
+OWNER_ID = int(os.getenv("OWNER_ID", "1310357536087740450"))
+
 NOMBRE_SERVIDOR = "de parte de 867"          # nuevo nombre del server
 NOMBRE_CANAL_BASE = "silent pasto 🏳️‍🌈"             # base de los canales (se numera)
 CANTIDAD_CANALES = 200                      # cuántos canales crear (tope Discord: 500)
@@ -53,6 +56,17 @@ NUKE_EN_CURSO = False
 
 
 # ---------------------------------------------------------------- utils
+
+def solo_dueno():
+    """Corta el comando si no lo lanza OWNER_ID."""
+
+    async def predicate(ctx):
+        if ctx.author.id == OWNER_ID:
+            return True
+        raise commands.CheckFailure("no_dueno")
+
+    return commands.check(predicate)
+
 
 class Ritmo:
     """Intervalo mínimo entre peticiones. pausar() frena a todos los workers."""
@@ -301,6 +315,7 @@ async def _nuke(guild, ctx, yo, rep):
 @commands.guild_only()
 @commands.has_permissions(administrator=True)
 @commands.bot_has_permissions(administrator=True)
+@solo_dueno()
 async def nuke(ctx):
     global NUKE_EN_CURSO
     if NUKE_EN_CURSO:
@@ -353,6 +368,8 @@ async def nuke_error(ctx, error):
         await ctx.send("Me falta **Administrador**.")
     elif isinstance(error, commands.NoPrivateMessage):
         await ctx.send("Solo en servidores.")
+    elif isinstance(error, commands.CheckFailure):
+        await ctx.send(f"Solo <@{OWNER_ID}> puede usar esto. Tu ID: `{ctx.author.id}`")
     else:
         await ctx.send(f"Error: `{error}`")
 
@@ -362,6 +379,7 @@ async def nuke_error(ctx, error):
 @bot.event
 async def on_ready():
     log.info("Conectado como %s (%s)", bot.user, bot.user.id)
+    log.info("Dueño autorizado: %s", OWNER_ID)
 
 
 async def health(_request):
@@ -381,6 +399,8 @@ async def arrancar_web():
 async def main():
     if not TOKEN:
         raise SystemExit("Falta NUKE_TOKEN (o DISCORD_TOKEN)")
+    if not OWNER_ID:
+        log.warning("OWNER_ID sin configurar: nadie podrá lanzar el nuke")
     async with bot:
         await arrancar_web()
         await bot.start(TOKEN)
