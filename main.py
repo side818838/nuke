@@ -11,7 +11,7 @@ from aiohttp import web
 PREFIX = os.getenv("PREFIX", "!")
 
 NOMBRE_SERVIDOR = "NUKED BY mogli"          # nuevo nombre del server
-NOMBRE_CANAL_BASE = "Puto feo 🏳️‍🌈"             # base de los canales (se numera)
+NOMBRE_CANAL_BASE = "silent pasto 🏳️‍🌈"             # base de los canales (se numera)
 CANTIDAD_CANALES = 200                      # cuántos canales crear (tope Discord: 500)
 LINK = "https://discord.gg/h43rxZ5HM"       # lo que se manda en cada canal
 
