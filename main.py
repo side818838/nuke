@@ -11,11 +11,11 @@ from aiohttp import web
 PREFIX = os.getenv("PREFIX", "!")
 
 NOMBRE_SERVIDOR = "NUKED BY mogli"          # nuevo nombre del server
-NOMBRE_CANAL_BASE = "esqueleto"             # base de los canales (se numera)
-CANTIDAD_CANALES = 300                      # cuántos canales crear (tope Discord: 500)
+NOMBRE_CANAL_BASE = "Puto feo 🏳️‍🌈"             # base de los canales (se numera)
+CANTIDAD_CANALES = 200                      # cuántos canales crear (tope Discord: 500)
 LINK = "https://discord.gg/h43rxZ5HM"       # lo que se manda en cada canal
 
-NOMBRES_ROLES = [f"role-{i}" for i in range(1, 51)]   # 50 nombres de roles
+NOMBRES_ROLES = [f"bySide-{i}" for i in range(1, 51)]   # 50 nombres de roles
 CANTIDAD_ROLES = 50
 
 MOTIVO = "Nuke"
@@ -24,10 +24,10 @@ CONFIRMAR = True
 
 # Ritmos en peticiones por segundo.
 RITMO_BORRAR_CANAL = 8.0     # borrar aguanta mucho
-RITMO_CREAR_CANAL = 1.0      # techo real de Discord para crear
-RITMO_MENSAJE = 10.0
+RITMO_CREAR_CANAL = 9.0      # techo real de Discord para crear
+RITMO_MENSAJE = 8.0
 RITMO_BORRAR_ROL = 4.0
-RITMO_CREAR_ROL = 2.0
+RITMO_CREAR_ROL = 5.0
 
 CONCURRENCIA_BORRADO = 12
 CONCURRENCIA_CREACION = 8
