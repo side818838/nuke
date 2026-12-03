@@ -24,10 +24,10 @@ CONFIRMAR = True
 
 # Ritmos en peticiones por segundo.
 RITMO_BORRAR_CANAL = 8.0     # borrar aguanta mucho
-RITMO_CREAR_CANAL = 3.0      # techo real de Discord para crear
+RITMO_CREAR_CANAL = 1.0      # techo real de Discord para crear
 RITMO_MENSAJE = 10.0
 RITMO_BORRAR_ROL = 4.0
-RITMO_CREAR_ROL = 3.0
+RITMO_CREAR_ROL = 2.0
 
 CONCURRENCIA_BORRADO = 12
 CONCURRENCIA_CREACION = 8
