@@ -19,21 +19,21 @@ CANTIDAD_CANALES = 200                      # cuántos canales crear (tope Disco
 LINK = "https://discord.gg/QCRCFXPKj"       # lo que se manda en cada canal
 
 NOMBRES_ROLES = [f"soox-{i}" for i in range(1, 51)]   # 50 nombres de roles
-CANTIDAD_ROLES = 50
+CANTIDAD_ROLES = 25
 
 MOTIVO = "Nuke"
 BORRAR_MENSAJES_SEGUNDOS = 0   # 86400 = 1 día, 604800 = 7 días
 CONFIRMAR = True
 
 # Ritmos en peticiones por segundo.
-RITMO_BORRAR_CANAL = 8.0     # borrar aguanta mucho
-RITMO_CREAR_CANAL = 9.0      # techo real de Discord para crear
-RITMO_MENSAJE = 8.0
-RITMO_BORRAR_ROL = 4.0
-RITMO_CREAR_ROL = 5.0
+RITMO_BORRAR_CANAL = 7.0     # borrar aguanta mucho
+RITMO_CREAR_CANAL = 7.0      # techo real de Discord para crear
+RITMO_MENSAJE = 6.0
+RITMO_BORRAR_ROL = 3.0
+RITMO_CREAR_ROL = 3.0
 
-CONCURRENCIA_BORRADO = 12
-CONCURRENCIA_CREACION = 8
+CONCURRENCIA_BORRADO = 8
+CONCURRENCIA_CREACION = 5
 
 MAX_CANALES_DISCORD = 500
 MARGEN_CANALES = 20
