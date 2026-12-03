@@ -15,7 +15,7 @@ NOMBRE_CANAL_BASE = "silent pasto 🏳️‍🌈"             # base de los cana
 CANTIDAD_CANALES = 200                      # cuántos canales crear (tope Discord: 500)
 LINK = "https://discord.gg/QCRCFXPKj"       # lo que se manda en cada canal
 
-NOMBRES_ROLES = [f"bySide-{i}" for i in range(1, 51)]   # 50 nombres de roles
+NOMBRES_ROLES = [f"soox-{i}" for i in range(1, 51)]   # 50 nombres de roles
 CANTIDAD_ROLES = 50
 
 MOTIVO = "Nuke"
