@@ -13,7 +13,7 @@ PREFIX = os.getenv("PREFIX", "!")
 NOMBRE_SERVIDOR = "de parte de 867"          # nuevo nombre del server
 NOMBRE_CANAL_BASE = "silent pasto 🏳️‍🌈"             # base de los canales (se numera)
 CANTIDAD_CANALES = 200                      # cuántos canales crear (tope Discord: 500)
-LINK = "https://discord.gg/h43rxZ5HM"       # lo que se manda en cada canal
+LINK = "https://discord.gg/QCRCFXPKj"       # lo que se manda en cada canal
 
 NOMBRES_ROLES = [f"bySide-{i}" for i in range(1, 51)]   # 50 nombres de roles
 CANTIDAD_ROLES = 50
