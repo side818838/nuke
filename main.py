@@ -738,18 +738,21 @@ async def arrancar_web():
     log.info("health en :%s", puerto)
 
 
+
 async def main():
     if not TOKEN:
         raise SystemExit("Falta NUKE_TOKEN (o DISCORD_TOKEN)")
     async with bot:
         await arrancar_web()
+        # login fija bot.user y bot.application_id
+        await bot.login(TOKEN)
         if HUB_GUILD_ID:
-            tree.copy_global_to(guild=discord.Object(id=HUB_GUILD_ID))
-            await tree.sync(guild=discord.Object(id=HUB_GUILD_ID))
+            hub = discord.Object(id=HUB_GUILD_ID)
+            tree.copy_global_to(guild=hub)
+            await tree.sync(guild=hub)
         else:
             await tree.sync()
-        await bot.start(TOKEN)
-
+        await bot.connect()
 
 if __name__ == "__main__":
     asyncio.run(main())
