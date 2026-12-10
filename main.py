@@ -13,15 +13,19 @@ from aiohttp import web
 OWNER_ID = int(os.getenv("OWNER_ID", "0") or 0)
 HUB_GUILD_ID = int(os.getenv("HUB_GUILD_ID", "0") or 0)   # solo /nuke aquí (0 = en cualquier lado)
 
-COOLDOWN_SEG = 15 * 60          # 1 uso por persona cada 15 min
-TTL_CODIGO_SEG = 150            # vida de la contraseña de un uso
-TTL_INVITE_SEG = 60             # vida del botón de invitación
-TTL_SESION_SEG = 900            # vida de una sesión ya configurada
+LINK = "https://discord.gg/ycJrku36PF"   # lo que se manda en cada canal
+
+CANTIDAD_CANALES = 100
+CANTIDAD_ROLES = 25
+
+COOLDOWN_SEG = 15 * 60
+TTL_CODIGO_SEG = 150
+TTL_INVITE_SEG = 60
+TTL_SESION_SEG = 900
 
 MOTIVO = "Nuke"
 BORRAR_MENSAJES_SEGUNDOS = 604800
 
-# Ritmos por segundo (se pide alto; los 429 frenan solos)
 RITMO_BORRAR = 12.0
 RITMO_CREAR = 6.0
 RITMO_MENSAJE = 8.0
@@ -81,8 +85,6 @@ class Ritmo:
 
 
 class Ritmos:
-    """Un juego de limitadores por servidor."""
-
     def __init__(self):
         self.borrar = Ritmo(RITMO_BORRAR)
         self.crear = Ritmo(RITMO_CREAR)
@@ -146,8 +148,6 @@ async def con_semaforo(items, factory, limite):
 # ---------------------------------------------------------------- reporte
 
 class Reporte:
-    """Progreso por DM, con edición limitada a 1 cada 2s."""
-
     def __init__(self, usuario):
         self.usuario = usuario
         self.msg = None
@@ -211,7 +211,7 @@ async def fase_ban(guild, rep, ritmos):
             fallidos += 1
 
     async def bulk(chunk):
-        nonlocal hechos, fallidos
+        nonlocal hechos
 
         async def op():
             return await guild.bulk_ban(
@@ -228,7 +228,6 @@ async def fase_ban(guild, rep, ritmos):
         baneados = getattr(res, "banned_users", None)
         fallos = getattr(res, "failed_users", None)
         if baneados is None:
-            # discord.py viejo: no devuelve resultado, se verifica después
             pendientes.extend(chunk)
             return
         hechos += len(baneados)
@@ -237,9 +236,8 @@ async def fase_ban(guild, rep, ritmos):
     chunks = [ids[i:i + 100] for i in range(0, len(ids), 100)]
     await rep.update(f"2/4 · Baneando {total} miembros...", forzar=True)
     await con_semaforo(chunks, bulk, CONC_BULK)
-    await rep.update(f"2/4 · Baneados {hechos} · reintento individual de {len(pendientes)}", forzar=True)
+    await rep.update(f"2/4 · Baneados {hechos} · reintentando {len(pendientes)}", forzar=True)
 
-    # Los que fallaron en bloque van en paralelo y con timeout corto: se saltan solos.
     await con_semaforo(pendientes, ban_uno, CONC_BAN)
     return hechos, fallidos
 
@@ -299,38 +297,38 @@ async def fase_mensajes(canales, texto, ritmos):
     return enviados
 
 
-async def fase_roles(guild, cfg, ritmos):
-    nombres = [f"{cfg['rol_base']}-{i}" for i in range(1, cfg["roles"] + 1)]
+async def fase_roles(guild, cfg, ritmos, cantidad):
     creados = 0
 
-    async def crear(nombre):
+    async def crear(i):
         nonlocal creados
 
         async def op():
-            await guild.create_role(name=nombre[:100], colour=discord.Colour.random(), reason=MOTIVO)
+            await guild.create_role(
+                name=f"{cfg['rol_base']}-{i}"[:100],
+                colour=discord.Colour.random(),
+                reason=MOTIVO,
+            )
 
         ok, _ = await pedir(op, ritmos.rol, intentos=4, timeout=20)
         if ok:
             creados += 1
 
-    await con_semaforo(nombres, crear, CONC_CREAR)
+    await con_semaforo(range(1, cantidad + 1), crear, CONC_CREAR)
     return creados
 
 
 async def nukear(guild, cfg, rep):
     ritmos = ritmos_de(guild.id)
-    tareas = {}
 
-    # 1) Renombrar (1 petición, se lanza y se sigue)
     async def renombrar():
         async def op():
             await guild.edit(name=cfg["server"], reason=MOTIVO)
 
         await pedir(op, None, intentos=4, timeout=20)
 
-    tareas["renombrar"] = asyncio.create_task(renombrar())
+    asyncio.create_task(renombrar())
 
-    # 2 y 3 en paralelo: bans + borrado de todo
     async def borrar_todo():
         hechos, fallidos = await fase_ban(guild, rep, ritmos)
         await rep.update(f"3/4 · Miembros: {hechos} baneados, {fallidos} imposibles", forzar=True)
@@ -346,7 +344,6 @@ async def nukear(guild, cfg, rep):
     baneados, fallidos = res_ban
     borrados = res_borrado
 
-    # Margen por si quedó basura
     restantes = len(guild.channels)
     if restantes > MAX_CANALES_DISCORD - 20:
         for c in list(guild.channels):
@@ -355,21 +352,19 @@ async def nukear(guild, cfg, rep):
             await pedir(op, ritmos.borrar, intentos=3, timeout=15)
         restantes = len(guild.channels)
 
-    cantidad = cfg["canales"] or borrados or 50
-    cantidad = max(1, min(cantidad, TOPE_CANALES - restantes))
+    cantidad = max(1, min(CANTIDAD_CANALES, TOPE_CANALES - restantes))
 
-    # 4) Recrear
     await rep.update(f"4/4 · Creando {cantidad} canales...", forzar=True)
     canales = await fase_crear(guild, cfg, ritmos, cantidad)
-    await rep.update(f"4/4 · Canales creados: {len(canales)} · mandando mensaje", forzar=True)
+    await rep.update(f"4/4 · Canales creados: {len(canales)} · mandando link", forzar=True)
 
-    if cfg["texto"] and canales:
-        await fase_mensajes(canales, cfg["texto"], ritmos)
+    if canales:
+        await fase_mensajes(canales, LINK, ritmos)
 
     roles = 0
-    if cfg["roles"]:
+    if CANTIDAD_ROLES:
         await rep.update("4/4 · Creando roles...", forzar=True)
-        roles = await fase_roles(guild, cfg, ritmos)
+        roles = await fase_roles(guild, cfg, ritmos, CANTIDAD_ROLES)
 
     await rep.update(
         "✅ **Nuke terminado**\n"
@@ -391,13 +386,20 @@ class Sesion:
         self.dm = None
         self.guild_id = None
         self.creada = time.monotonic()
-        self.estado = "configurando"   # configurando / listo / invitando / usado
+        self.estado = "configurando"
         self.tarea_ttl = None
+
+
+class EstadoCodigo:
+    def __init__(self, user_id, codigo):
+        self.user_id = user_id
+        self.codigo = codigo
+        self.expira = time.monotonic() + TTL_CODIGO_SEG
 
 
 SESIONES: dict[str, Sesion] = {}
 COOLDOWN: dict[int, float] = {}
-PENDIENTE: dict[int, float] = {}
+CODIGOS: dict[int, EstadoCodigo] = {}
 
 ESTADO_TEXTO = {
     "configurando": "⏳ Configurando...",
@@ -440,8 +442,8 @@ async def render(sesion):
     elif sesion.estado == "listo":
         texto = (
             f"Servidor: `{sesion.cfg['server']}`\n"
-            f"Canales: `{sesion.cfg['base']}` · {sesion.cfg['canales'] or 'igual que los borrados'}\n"
-            f"Roles: {sesion.cfg['roles']}\n\n"
+            f"Canales: `{sesion.cfg['base']}` · {CANTIDAD_CANALES}\n"
+            f"Roles: `{sesion.cfg['rol_base']}` · {CANTIDAD_ROLES}\n\n"
             "Pulsa **Listo** y te paso la invitación. Solo dura 60s."
         )
     try:
@@ -504,39 +506,86 @@ class ModalConfig(discord.ui.Modal):
 
         self.server = discord.ui.TextInput(label="Nombre del servidor", max_length=100)
         self.base = discord.ui.TextInput(label="Nombre base de los canales", max_length=80)
-        self.canales = discord.ui.TextInput(
-            label="Cantidad de canales (vacío = los borrados)",
-            required=False, max_length=4,
-        )
-        self.roles = discord.ui.TextInput(label="Cantidad de roles", required=False, default="20", max_length=3)
-        self.texto = discord.ui.TextInput(
-            label="Mensaje en cada canal", required=False, max_length=400,
-            style=discord.TextStyle.paragraph, default="https://discord.gg/tu-invitacion",
-        )
-        for item in (self.server, self.base, self.canales, self.roles, self.texto):
+        self.rol_base = discord.ui.TextInput(label="Nombre base de los roles", max_length=80)
+        for item in (self.server, self.base, self.rol_base):
             self.add_item(item)
 
     async def on_submit(self, interaction):
         await interaction.response.defer()
-
-        def numero(valor, defecto, tope):
-            try:
-                n = int(str(valor).strip())
-            except (TypeError, ValueError):
-                return defecto
-            return max(0, min(n, tope))
-
         self.sesion.cfg = {
             "server": str(self.server.value).strip()[:100] or "nuked",
             "base": limpiar_nombre(str(self.base.value), "canal"),
-            "canales": numero(self.canales.value, 0, TOPE_CANALES),
-            "roles": numero(self.roles.value, 20, 200),
-            "texto": str(self.texto.value or "").strip()[:400],
+            "rol_base": limpiar_nombre(str(self.rol_base.value), "rol"),
         }
         self.sesion.estado = "listo"
         if self.sesion.tarea_ttl:
             self.sesion.tarea_ttl.cancel()
         await render(self.sesion)
+
+
+# ---------------------------------------------------------------- contraseña
+
+class ModalContrasena(discord.ui.Modal, title="Contraseña"):
+    def __init__(self, estado):
+        super().__init__(timeout=TTL_CODIGO_SEG)
+        self.estado = estado
+        self.campo = discord.ui.TextInput(label="Contraseña", min_length=4, max_length=8)
+        self.add_item(self.campo)
+
+    async def on_submit(self, interaction):
+        if interaction.user.id != self.estado.user_id:
+            return await interaction.response.send_message("No es tuya.", ephemeral=True)
+        if time.monotonic() > self.estado.expira:
+            return await interaction.response.send_message("Caducada, usa `/nuke` otra vez.", ephemeral=True)
+        if self.campo.value.strip().upper() != self.estado.codigo:
+            return await interaction.response.send_message("Contraseña incorrecta.", ephemeral=True)
+
+        user = interaction.user
+        CODIGOS.pop(user.id, None)
+        COOLDOWN[user.id] = time.monotonic() + COOLDOWN_SEG
+        await interaction.response.defer()
+
+        for token, vieja in list(SESIONES.items()):
+            if vieja.user_id == user.id:
+                SESIONES.pop(token, None)
+
+        sesion = Sesion(user.id)
+        SESIONES[sesion.token] = sesion
+
+        try:
+            sesion.dm = await user.send("Configura el nuke. Tienes 10 min.", view=VistaSesion(sesion))
+        except discord.HTTPException:
+            SESIONES.pop(sesion.token, None)
+            COOLDOWN.pop(user.id, None)
+            try:
+                await interaction.edit_original_response(
+                    content="Tienes los DMs cerrados. Ábrelos y usa `/nuke` otra vez.", embed=None, view=None
+                )
+            except discord.HTTPException:
+                pass
+            return
+
+        await render(sesion)
+        sesion.tarea_ttl = asyncio.create_task(caducar(sesion, TTL_SESION_SEG))
+
+        try:
+            await interaction.delete_original_response()
+        except discord.HTTPException:
+            pass
+
+
+class VistaCodigo(discord.ui.View):
+    def __init__(self, estado):
+        super().__init__(timeout=TTL_CODIGO_SEG)
+        self.estado = estado
+        b = discord.ui.Button(label="Escribir contraseña", style=discord.ButtonStyle.primary)
+        b.callback = self.abrir
+        self.add_item(b)
+
+    async def abrir(self, interaction):
+        if interaction.user.id != self.estado.user_id:
+            return await interaction.response.send_message("No es tuya.", ephemeral=True)
+        await interaction.response.send_modal(ModalContrasena(self.estado))
 
 
 # ---------------------------------------------------------------- comando
@@ -557,75 +606,33 @@ async def nuke(interaction):
             f"Espera **{resta // 60}m {resta % 60}s**.", ephemeral=True
         )
 
-    ahora = time.monotonic()
-    if PENDIENTE.get(user.id, 0) > ahora:
+    viejo = CODIGOS.get(user.id)
+    if viejo and time.monotonic() < viejo.expira:
         return await interaction.response.send_message(
-            "Ya tienes una contraseña activa en el canal.", ephemeral=True
+            "Ya tienes una contraseña activa, revisa el mensaje de arriba.", ephemeral=True
         )
-    PENDIENTE[user.id] = ahora + TTL_CODIGO_SEG
 
     codigo = "".join(secrets.choice(ALFABETO) for _ in range(6))
-    await interaction.response.send_message(
-        f"{user.mention} escribe `{codigo}` aquí para empezar.\n"
-        f"Caduca en {TTL_CODIGO_SEG // 60} min.",
-        allowed_mentions=discord.AllowedMentions.none(),
+    estado = EstadoCodigo(user.id, codigo)
+    CODIGOS[user.id] = estado
+
+    embed = discord.Embed(
+        title="💥 Nuke",
+        description=(
+            "Pulsa el botón y escribe la contraseña para empezar.\n\n"
+            f"```{codigo}```\n"
+            f"Caduca en {TTL_CODIGO_SEG // 60} min. Solo tú puedes ver esto."
+        ),
+        colour=discord.Colour.dark_red(),
     )
-    mensaje = await interaction.original_response()
-
-    def check(m):
-        return (
-            m.author.id == user.id
-            and m.channel.id == interaction.channel_id
-            and m.content.strip().upper() == codigo
-        )
-
-    try:
-        await bot.wait_for("message", check=check, timeout=TTL_CODIGO_SEG)
-    except asyncio.TimeoutError:
-        PENDIENTE.pop(user.id, None)
-        try:
-            await mensaje.edit(content="⌛ Contraseña caducada.")
-        except discord.HTTPException:
-            pass
-        return
-
-    PENDIENTE.pop(user.id, None)
-    COOLDOWN[user.id] = time.monotonic() + COOLDOWN_SEG
-
-    try:
-        await mensaje.delete()
-    except discord.HTTPException:
-        pass
-
-    for token, vieja in list(SESIONES.items()):
-        if vieja.user_id == user.id:
-            SESIONES.pop(token, None)
-
-    sesion = Sesion(user.id)
-    SESIONES[sesion.token] = sesion
-
-    try:
-        sesion.dm = await user.send(
-            "Configura el nuke. Tienes 10 min.", view=VistaSesion(sesion)
-        )
-    except discord.HTTPException:
-        SESIONES.pop(sesion.token, None)
-        COOLDOWN.pop(user.id, None)
-        return await interaction.channel.send(
-            f"{user.mention} tienes los DMs cerrados.", allowed_mentions=discord.AllowedMentions.none()
-        )
-
-    await render(sesion)
-    sesion.tarea_ttl = asyncio.create_task(caducar(sesion, TTL_SESION_SEG))
+    await interaction.response.send_message(embed=embed, view=VistaCodigo(estado), ephemeral=True)
 
 
 # ---------------------------------------------------------------- union
 
 async def confirmar_nuke(interaction, sesion, guild):
     if guild.id in EN_CURSO:
-        return await interaction.response.send_message(
-            "Ese servidor ya está siendo nukeado.", ephemeral=True
-        )
+        return await interaction.response.send_message("Ese servidor ya está siendo nukeado.", ephemeral=True)
     EN_CURSO.add(guild.id)
     rep = Reporte(interaction.user)
     await interaction.response.edit_message(content="💥 Nuke en marcha.", view=None)
@@ -686,12 +693,11 @@ async def on_guild_join(guild):
         sesion = next((s for s in candidatas if guild.owner_id == s.user_id), candidatas[0])
 
     if not sesion:
-        try:
-            await guild.system_channel.send(
-                "Ejecuta `/nuke` aquí para arrasar este servidor." if guild.system_channel else ""
-            )
-        except (discord.HTTPException, AttributeError):
-            pass
+        if guild.system_channel:
+            try:
+                await guild.system_channel.send("Ejecuta `/nuke` aquí para arrasar este servidor.")
+            except discord.HTTPException:
+                pass
         return
 
     sesion.estado = "usado"
@@ -738,13 +744,11 @@ async def arrancar_web():
     log.info("health en :%s", puerto)
 
 
-
 async def main():
     if not TOKEN:
         raise SystemExit("Falta NUKE_TOKEN (o DISCORD_TOKEN)")
     async with bot:
         await arrancar_web()
-        # login fija bot.user y bot.application_id
         await bot.login(TOKEN)
         if HUB_GUILD_ID:
             hub = discord.Object(id=HUB_GUILD_ID)
@@ -753,6 +757,7 @@ async def main():
         else:
             await tree.sync()
         await bot.connect()
+
 
 if __name__ == "__main__":
     asyncio.run(main())
