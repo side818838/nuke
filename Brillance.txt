@@ -436,7 +436,7 @@
     <div class="tab-panel" id="tab-info" style="display:none">
         <div class="info-card">
             <div class="info-avt-wrap">
-                <img class="info-avt" src="data:image/jpeg;base64,__TU_FOTO_AQUI__" alt="avatar">
+                <img class="info-avt" src="https://i.postimg.cc/Rh61kKNm/b9bdcc5178869e5e0268cc8b6e6035a5.jpg" alt="avatar">
             </div>
             <div class="info-name">Bnc</div>
             <div class="info-sub">https://discord.gg/eKZUtFT4g</div>
